@@ -1,0 +1,22 @@
+graph TD;
+    subgraph Frontend [User Interface / Tkinter]
+        CV[OpenCV Capture] --> UI[Video Display]
+        UI --> TXT[Text Transcript Box]
+        TXT --> CTL[Save/Clear Controls]
+    end
+
+    subgraph Perception Engine [Vision Processing]
+        CV -.-> MP[MediaPipe Hands Module]
+        MP -.-> LM[63-Point Vector Data Array]
+    end
+
+    subgraph Inference Engine [PyTorch Model]
+        L1[Linear Layer 1: 63 to 256 + ReLU] --> DO1[Dropout 0.3]
+        DO1 --> L2[Linear Layer 2: 256 to 128 + ReLU]
+        L2 --> DO2[Dropout 0.2]
+        DO2 --> L3[Linear Layer 3: 128 to 64 + ReLU]
+        L3 --> OUT[Linear Classifier -> Softmax Probabilities]
+    end
+
+    LM ==> L1
+    OUT ==> TXT

@@ -1,0 +1,14 @@
+graph TD;
+    A([User Signs into Webcam]) --> B[Capture Video Frame via OpenCV]
+    B --> C[MediaPipe Hand Pose Extraction]
+    C -->|Extracts X,Y,Z Coordinates| D[Feature Normalization]
+    D --> E[PyTorch Neural Network Inference]
+    E --> F{Confidence > Threshold?}
+    F -- Yes --> G[15-Frame Validation Buffer]
+    F -- No --> H[Discard Frame]
+    G --> I[Character Predicted]
+    I --> J{Is Control Character?}
+    J -- Space/Del --> K[Edit Sentence String]
+    J -- Standard Letter --> L[Append to Sentence String]
+    K --> M[Update UI Output Window]
+    L --> M

@@ -1,0 +1,102 @@
+ASL Neural Translator - AI for Social Good
+======================================================
+
+1. Brief about the Idea
+-----------------------
+Our project is the ASL Neural Translator, a real-time American Sign Language (ASL) recognition system. It bridges the communication gap between the Deaf and Hard of Hearing (DHH) community and the hearing world. By utilizing a standard webcam and a custom lightweight Deep Neural Network, it instantaneously translates continuous sign language gestures into readable text natively on edge devices.
+
+
+2. Opportunities
+----------------
+
+2.1 How is it different from existing ideas?
+- No Extra Hardware: Unlike traditional translation solutions that require expensive wearable sensors, smart gloves, or specialized depth cameras, our software works with any standard laptop webcam.
+- 100% Offline & Local Processing: Existing AI solutions often rely on cloud computing interfaces (APIs) which introduce high latency and require an active internet connection. Our PyTorch model runs entirely locally, ensuring true real-time feedback.
+- Continuous Sentence Building: Instead of merely detecting isolated characters, our engine features a rolling consecutive-frame interpreter that pieces characters together, handles deletions, and constructs full sentences organically.
+
+2.2 How will it solve the problem?
+- Universal Accessibility: It can be instantly deployed on kiosks at hospitals, banks, and customer service desks, instantly making public infrastructure accessible to the DHH community without needing human interpreters.
+- Empowering Independence: It facilitates seamless, everyday conversations for individuals who communicate via ASL, directly tackling social exclusion.
+
+2.3 Unique Selling Proposition (USP)
+"Real-time, privacy-first sign language translation on everyday consumer hardware-no internet, no sensors, just intelligent software."
+
+
+3. List of Features
+-------------------
+- Real-Time Landmark Detection: Captures 63 individual 3D points on the user's hand simultaneously.
+- Sub-Millisecond Inference: Rapid, high-accuracy prediction utilizing an optimized PyTorch Multi-layer Perceptron (MLP) architecture.
+- Smart Consecutive Confirmation: Employs a 15-frame buffering system to eliminate jitter and flickering, guaranteeing high confidence before forming text.
+- Text Aggregation & Editing: Supports backspace ("del") and spaces ("space") to fluidly construct entire paragraphs naturally.
+- Export & Share: Instant saving mechanism for generated transcripts (translation.txt).
+- Modern, Distraction-Free UI: Developed with CustomTkinter for a sleek, accessible, high-contrast dark mode display suitable for all environments.
+
+
+4. Process Flow & Use Case Diagram
+----------------------------------
+Target Audience / Use Cases:
+- A Deaf Individual interacting with a bank teller.
+- A Hearing Individual learning sign language and needing instant feedback.
+- A Digital Accessibility Kiosk converting ASL input to query a system.
+
+Information Process Flow:
+1. User Signs into Webcam.
+2. OpenCV Captures the Video Frame.
+3. MediaPipe Extracts Hand Pose and X,Y,Z Coordinates.
+4. Feature Normalization occurs.
+5. PyTorch Neural Network performs Inference.
+6. The system checks if Confidence is greater than the Threshold.
+   a. If No: Discard the Frame.
+   b. If Yes: Send to a 15-Frame Validation Buffer.
+7. A Character is Predicted.
+8. The system checks if it is a Control Character.
+   a. If Space/Delete: It Edits the Sentence String.
+   b. If Standard Letter: It Appends the letter to the Sentence String.
+9. Finally, it Updates the UI Output Window.
+
+
+5. Architecture Flow
+--------------------
+Frontend (User Interface / Tkinter):
+- OpenCV Capture linked to the Video Display.
+- Video Display linked to the Text Transcript Box.
+- Text Transcript Box linked to Save/Clear Controls.
+
+Perception Engine (Vision Processing):
+- MediaPipe Hands Module extracts data.
+- It produces a 63-Point Vector Data Array.
+
+Inference Engine (PyTorch Model):
+- Linear Layer 1 (63 to 256 + ReLU) maps to Dropout 0.3.
+- Dropout 0.3 maps to Linear Layer 2 (256 to 128 + ReLU).
+- Linear Layer 2 maps to Dropout 0.2.
+- Dropout 0.2 maps to Linear Layer 3 (128 to 64 + ReLU).
+- Linear Layer 3 maps to the Linear Classifier producing Softmax Probabilities.
+
+Integration:
+- The 63-Point Vector Data Array from the Perception Engine is fed into Linear Layer 1.
+- The Softmax Probabilities from the Inference Engine feed into the Text Transcript Box on the Frontend.
+
+
+6. Technologies Used
+--------------------
+- Python: Core programming logic linking the UI, vision, and AI modules.
+- PyTorch: Advanced Deep Learning framework handling the Neural Network parameters, weights, and inference execution (sign_model.pth).
+- MediaPipe by Google: For highly accurate, topology-based 3D hand landmark tracking.
+- OpenCV: For robust asynchronous webcam streaming and frame-by-frame image matrix manipulation.
+- CustomTkinter: Used to engineer an accessible, modern frontend GUI without web dependencies.
+- NumPy: Managing the dynamic loading of classification maps (classes.npy) and intermediate data formatting.
+
+
+7. Strategic Usage of AMD Products
+----------------------------------
+Powering "AI for Social Good" on the Edge:
+
+- AMD Ryzen Processors / AMD Radeon Graphics:
+  The solution is specifically designed to perform Edge AI Inference. Rather than relying on cloud APIs, our application leverages the robust multi-threading and single-core computational speeds of AMD processors to constantly poll the webcam (OpenCV) while simultaneously handling the rapid mathematical tensor calculations required by the PyTorch neural network.
+  
+- Optimized for Accessibility:
+  By removing the overhead of API networking, we capitalize on AMD's incredible on-device performance capability. AMD hardware's processing power and energy efficiency allows this "AI for Social Good" application to run natively and continuously on standard user, office, and hospital laptops-a primary necessity for portable accessibility solutions.
+
+- Future Ready for ROCm ecosystem:
+  While the model performs blazingly fast on standard AMD processing infrastructure, scalable commercial deployments could interface with AMD's ROCm Machine Learning ecosystem, opening doors to deploying significantly heavier Convolutional layers or 3D multi-hand translation simultaneously utilizing Radeon GPUs natively.
